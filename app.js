@@ -122,3 +122,104 @@ const EventAttachment = sequelize.define('EventAttachment', {
     createdAt: 'created_at',
     updatedAt: 'updated_at',
 })
+
+// Relasi
+
+// Tabel user memiliki banyak event
+User.hasMany(Event, {
+    foreignKey: 'creator_id', // Foreign key creator_id  pada table Event
+    onDelete: 'RESTRICT', // Menghindari penghapusan user jika ada event yang terkait
+    onUpdate: 'CASCADE', // Mengupdate relasi user jika event diupdate
+})
+
+// Tabel event memiliki satu creator
+Event.belongsTo(User, {
+    foreignKey: 'creator_id', // Foreign key creator_id  pada table Event
+    onDelete: 'RESTRICT', // Menghindari penghapusan event jika ada user yang terkait
+    onUpdate: 'CASCADE', // Mengupdate relasi event jika user diupdate
+})
+
+// Tabel category memiliki banyak event
+// contoh : category "Music" memiliki banyak event konser, music festival, dan lainnya
+Category.hasMany(Event, {
+    foreignKey: 'category_id', // Foreign key category_id pada table Event
+    onDelete: 'RESTRICT', // Menghindari penghapusan category jika ada event yang terkait
+    onUpdate: 'CASCADE', // Mengupdate relasi category jika event diupdate
+})
+
+// Tabel event memiliki satu category
+// contoh : event "Music Event" memiliki category "Music",tidak boleh memiliki category lainnya
+Event.belongsTo(Category, {
+    foreignKey: 'category_id', // Foreign key category_id pada table Event
+    onDelete: 'RESTRICT', // Menghindari penghapusan event jika ada category yang terkait
+    onUpdate: 'CASCADE', // Mengupdate relasi event jika category diupdate
+})
+
+// Tabel user memiliki banyak order
+User.hasMany(Order, {
+    foreignKey: 'user_id', // Foreign key user_id pada table Order
+    onDelete: 'RESTRICT', // Menghindari penghapusan user jika ada order yang terkait
+    onUpdate: 'CASCADE', // Mengupdate relasi user jika order diupdate
+})
+
+// Tabel order memiliki satu user
+Order.belongsTo(User, {
+    foreignKey: 'user_id', // Foreign key user_id pada table Order
+    onDelete: 'RESTRICT', // Menghindari penghapusan order jika ada user yang terkait
+    onUpdate: 'CASCADE', // Mengupdate relasi order jika user diupdate
+})
+
+// Tabel event memiliki banyak Order
+Event.hasMany(Order, {
+    foreignKey: 'event_id', // Foreign key event_id pada table Order
+    onDelete: 'RESTRICT', // Menghindari penghapusan event jika ada order yang terkait
+    onUpdate: 'CASCADE', // Mengupdate relasi event jika order diupdate
+})
+
+// Tabel order / 1 pesanan order hanya untuk satu event
+Order.belongsTo(Event, {
+    foreignKey: 'event_id', // Foreign key event_id pada table Order
+    onDelete: 'RESTRICT', // Menghindari penghapusan order jika ada event yang terkait
+    onUpdate: 'CASCADE', // Mengupdate relasi order jika event diupdate
+})
+
+// Tabel order memiliki banyak ticket
+Order.hasMany(Ticket, {
+    foreignKey: 'order_id', // Foreign key order_id pada table Ticket
+    onDelete: 'RESTRICT', // Menghindari penghapusan order jika ada ticket yang terkait
+    onUpdate: 'CASCADE', // Mengupdate relasi order jika ticket diupdate
+})
+
+// Tabel ticket memiliki satu order
+Ticket.belongsTo(Order, {
+    foreignKey: 'order_id', // Foreign key order_id pada table Ticket
+    onDelete: 'RESTRICT', // Menghindari penghapusan ticket jika ada order yang terkait
+    onUpdate: 'CASCADE', // Mengupdate relasi ticket jika order diupdate
+})
+
+// Tabel event memiliki banyak ticket
+Event.hasMany(Ticket, {
+    foreignKey: 'event_id', // Foreign key event_id pada table Ticket
+    onDelete: 'RESTRICT', // Menghindari penghapusan event jika ada ticket yang terkait
+    onUpdate: 'CASCADE', // Mengupdate relasi event jika ticket diupdate
+})
+
+// Tabel ticket memiliki satu event
+Ticket.belongsTo(Event, {
+    foreignKey: 'event_id', // Foreign key event_id pada table Ticket
+    onDelete: 'RESTRICT', // Menghindari penghapusan ticket jika ada event yang terkait
+    onUpdate: 'CASCADE', // Mengupdate relasi ticket jika event diupdate
+})
+
+// Tabel event memiliki banyak event_attachment
+Event.hasMany(EventAttachment, {
+    foreignKey: 'event_id', // Foreign key event_id pada table EventAttachment
+    onDelete: 'RESTRICT', // Menghindari penghapusan event jika ada event_attachment yang terkait
+    onUpdate: 'CASCADE', // Mengupdate relasi event jika event_attachment diupdate
+})
+// Tabel event_attachment memiliki satu event
+EventAttachment.belongsTo(Event, {
+    foreignKey: 'event_id', // Foreign key event_id pada table EventAttachment
+    onDelete: 'RESTRICT', // Menghindari penghapusan event_attachment jika ada event yang terkait
+    onUpdate: 'CASCADE', // Mengupdate relasi event_attachment jika event diupdate
+})
