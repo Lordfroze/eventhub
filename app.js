@@ -3,6 +3,8 @@ const app = express();
 const mysql = require('mysql2');
 require("dotenv").config(); // Load environment variables from .env file
 const { Sequelize, DataTypes } = require('sequelize');
+const PORT = process.env.PORT;
+
 
 const sequelize = new Sequelize(
     process.env.DB_NAME,
@@ -15,13 +17,14 @@ const sequelize = new Sequelize(
     }
 )
 
-sequelize.authenticate()
-    .then(() => {
-        console.log("Database berhasil terhubung")
-    })
-    .catch((error) => {
-        console.log("Database gagal terhubung", error)
-    })
+// dipindah ke fungsi startServer di bawah
+// sequelize.authenticate()
+//     .then(() => {
+//         console.log("Database berhasil terhubung")
+//     })
+//     .catch((error) => {
+//         console.log("Database gagal terhubung", error)
+//     })
 
 // Models
 // User Model
@@ -223,3 +226,33 @@ EventAttachment.belongsTo(Event, {
     onDelete: 'RESTRICT', // Menghindari penghapusan event_attachment jika ada event yang terkait
     onUpdate: 'CASCADE', // Mengupdate relasi event_attachment jika event diupdate
 })
+
+// buat fungsi syncDatabase
+async function syncDatabase() {
+    try {
+        await sequelize.sync({ alter: true });
+        console.log("Semua tabel model telah di sync :)");
+    }
+    catch (error) {
+        console.log("Database gagal sinkronisasi :(", error)
+    }
+}
+
+// Main server
+async function startServer() {
+    try {
+        await sequelize.authenticate();
+        console.log("Database terhubung :)");
+
+        // panggil fungsi syncDatabase
+        await syncDatabase();
+
+        app.listen(PORT, () => {
+            console.log(`Server berjalan pada http://localhost:${PORT}`)
+        });
+    } catch (error) {
+        console.log("Server gagal berjalan :(", error)
+    }
+}
+
+startServer();
