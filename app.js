@@ -1,10 +1,21 @@
 const express = require('express');
 const app = express();
 const mysql = require('mysql2');
+const session = require('express-session'); // Import express-session middleware
+const path = require('path'); // Import path module for file paths
 require("dotenv").config(); // Load environment variables from .env file
-const { Sequelize, DataTypes } = require('sequelize');
+const { Sequelize, DataTypes, Op } = require('sequelize');
 const PORT = process.env.PORT;
 
+// Middleware
+app.use(express.urlencoded({ extended: true })); // menghandle form data yang dikirim via POST
+app.use(express.json()); // menghandle JSON data yang dikirim via POST
+app.use(express.static('public')); // menghandle static files (e.g., images, CSS, JS files) http://localhost:3000/style.css
+app.use(session({
+    secret: process.env.SESSION_SECRET, // Menggunakan session secret dari .env
+    resave: false, // Tidak menyimpan session yang tidak diubah
+    saveUninitialized: false, // Tidak menyimpan session yang belum melakukan login
+}));
 
 const sequelize = new Sequelize(
     process.env.DB_NAME,
@@ -16,6 +27,10 @@ const sequelize = new Sequelize(
         logging: false
     }
 )
+
+// set view engine
+app.set('view engine', 'ejs');
+app.set('views', path.join(__dirname, 'views')); // set view directory  contoh /views/home.ejs
 
 // dipindah ke fungsi startServer di bawah
 // sequelize.authenticate()
@@ -226,6 +241,60 @@ EventAttachment.belongsTo(Event, {
     onDelete: 'RESTRICT', // Menghindari penghapusan event_attachment jika ada event yang terkait
     onUpdate: 'CASCADE', // Mengupdate relasi event_attachment jika event diupdate
 })
+
+// Membuat Controller untuk Home Page
+app.get('/', async (req, res) => {
+    try {
+        const categories = await Category.findAll(); // Mengambil semua category dari Category Model diatas
+        let cities = [];
+
+        try {
+            const citiesData = await Event.findAll({ // Mengambil semua city dari Event Model diatas
+                attributes: [[Sequelize.fn('DISTINCT', Sequelize.col('city')), 'city']], // Mengambil kolom city dari database Event
+                where: { is_published: true },
+                order: [['city', 'ASC']] // Mengurutkan city secara ascending
+            })
+
+            // Menampilkan Event berdasarkan city
+            cities = citiesData.map(c => c.city).filter(city => city) // Map city ke array dan filter city yang kosong
+        } catch (error) {
+            console.error('Error fetching data cities:', error) // Log error ke console
+            cities = ['Jakarta', 'Bandung', 'Surabaya'] // Jika ada error, gunakan data default
+        }
+
+        // Menampilkan Event terbaru
+        const latestEvents = await Event.findAll({ // Mengambil semua Event dari Event Model diatas
+            where: { is_published: true }, // Mengambil Event yang terbit
+            include: [Category, User], // Mengambil data category dan user yang terkait
+            order: [['created_at', 'DESC']], // Mengurutkan Event secara descending
+            limit: 6 // Mengambil 6 Event terbaru
+        })
+
+        // Menampilkan Event yang akan datang
+        const upcomingEvents = await Event.findAll({ // Mengambil semua Event dari Event Model diatas   
+            where: {
+                is_published: true,
+                event_date: { [Op.gte]: new Date() } // Mengambil Event yang akan datang
+            },
+            include: [Category, User], // Mengambil data category dan user yang terkait
+            order: [['event_date', 'ASC']], // Mengurutkan Event secara ascending
+            limit: 6 // Mengambil 6 Event yang akan datang
+        })
+
+        // Menampilkan Home Page dengan data Event
+        res.render('home', {
+            user: req.session.user,
+            categories,
+            cities: cities,
+            latestEvents,
+            upcomingEvents,
+        })
+    } catch (error) {
+        console.log(error);
+        res.status(500).send('Internal Server Error');
+    }
+})
+
 
 // buat fungsi syncDatabase
 async function syncDatabase() {
