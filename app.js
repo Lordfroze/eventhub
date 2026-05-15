@@ -82,6 +82,7 @@ const Event = sequelize.define('Event', {
     description: { type: DataTypes.TEXT, allowNull: false },
     image_path: { type: DataTypes.STRING(255), allowNull: false },
     venue: { type: DataTypes.STRING(255), allowNull: false },
+    city: { type: DataTypes.STRING(255), allowNull: false },
     event_date: { type: DataTypes.DATE, allowNull: false },
     event_end_date: { type: DataTypes.DATE, allowNull: false },
     max_attendees: { type: DataTypes.INTEGER, allowNull: false },
